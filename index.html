@@ -2,109 +2,133 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#121212">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 
+<script src="https://surikov.github.io/webaudiofont/npm/dist/WebAudioFontPlayer.js"></script>
+<script src="https://github.io"></script>
+<script src="https://github.io"></script>
+<script src="https://github.io"></script>
+
 <title>Chord Scale, Voice Leading & WebAudio Synth</title>
 <style>
-  body { font-family: system-ui, -apple-system, sans-serif; background: #121212; color: #eee; padding: 24px; max-width: 840px; margin: auto; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #121212; color: #eee; padding: 24px; max-width: 840px; margin: auto; -webkit-text-size-adjust: 100%; }
+.top-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.top-header h2 { margin: 0; }
+.btn-help { background: #1e293b; color: #93c5fd; border: 1px solid #3b82f6; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.btn-help:hover { background: #2563eb; color: #fff; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+input[type="text"] { font-size: 18px; padding: 10px 14px; width: 320px; border-radius: 6px; border: 1px solid #444; background: #1e1e1e; color: #fff; font-family: monospace; }
+.quick-bar { display: none; width: 100%; gap: 6px; flex-wrap: wrap; background: #1a1f2e; padding: 8px; border-radius: 6px; border: 1px solid #3b82f6; box-sizing: border-box; }
+.quick-bar.visible { display: flex; }
+.quick-bar button { background: #2563eb; color: #fff; border: none; padding: 6px 11px; border-radius: 4px; font-family: monospace; font-size: 14px; font-weight: bold; cursor: pointer; }
+.quick-bar button:active { background: #1d4ed8; }
+.btn-play { background: #2563eb; color: #fff; border: none; padding: 11px 18px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+.btn-play:hover { background: #1d4ed8; }
+.btn-stop { background: #dc2626; color: #fff; border: none; padding: 11px 14px; font-size: 15px; border-radius: 6px; cursor: pointer; }
+select, input[type="number"] { padding: 10px; border-radius: 6px; border: 1px solid #444; background: #1e1e1e; color: #fff; font-size: 14px; max-width: 100%; }
+.presets { margin: 12px 0 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.step-card { background: #1a1a1a; padding: 16px; border-radius: 8px; margin-bottom: 16px; border: 2px solid #2a2a2a; transition: border-color 0.15s, background 0.15s; }
+.step-card.playing { border-color: #3b82f6; background: #1e2536; }
+.header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.chord-title { font-size: 20px; font-weight: bold; color: #60a5fa; }
+.mini-btn { background: #2d3748; color: #fff; border: 1px solid #4a5568; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; margin-left: 6px; }
+.mini-btn:hover { background: #4a5568; }
+.scale-tag { background: #065f46; color: #a7f3d0; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 500; }
+.meta { font-size: 14px; color: #bbb; line-height: 1.6; }
+.badge { display: inline-block; background: #2563eb; color: #fff; padding: 1px 6px; border-radius: 4px; margin-right: 4px; font-family: monospace; font-size: 12px; }
+.piano-wrap { overflow-x: auto; padding-bottom: 4px; }
+.piano { display: flex; position: relative; height: 110px; margin-top: 12px; user-select: none; }
+.white { width: 32px; height: 110px; background: #f3f4f6; border: 1px solid #888; color: #111; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 5px; font-size: 10px; font-weight: bold; box-sizing: border-box; cursor: pointer; flex-shrink: 0; }
+.white:active { background: #d1d5db; }
+.black { width: 20px; height: 68px; background: #18181b; color: #fff; position: absolute; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 5px; font-size: 9px; border-radius: 0 0 3px 3px; cursor: pointer; }
+.black:active { background: #3f3f46; }
+.chord-tone { background: #2563eb !important; color: #fff !important; }
+.scale-tone { background: #10b981 !important; color: #052e16 !important; }
+.legend { display: flex; gap: 16px; font-size: 13px; margin-bottom: 14px; color: #aaa; flex-wrap: wrap; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
+.fretboard-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #333; overflow-x: auto; }
+.fretboard-title { font-size: 13px; color: #bbb; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fretboard { display: inline-flex; flex-direction: column; background: #261c15; border: 2px solid #4a3525; border-radius: 4px; padding: 6px 0; user-select: none; }
+.fb-row { display: flex; align-items: center; height: 22px; position: relative; }
+.fb-row::before { content: ''; position: absolute; left: 26px; right: 0; height: 1px; background: #8c7b70; z-index: 1; }
+.fb-row[data-str="5"]::before, .fb-row[data-str="4"]::before { height: 2px; background: #a8988c; }
+.fb-open { width: 26px; text-align: center; font-size: 11px; font-weight: bold; color: #aaa; z-index: 2; cursor: pointer; }
+.fb-fret { width: 38px; height: 22px; border-right: 2px solid #6b5b4f; display: flex; justify-content: center; align-items: center; position: relative; z-index: 2; cursor: pointer; }
+.fb-fret:first-of-type { border-left: 4px solid #d6cbb8; }
+.fb-dot { width: 17px; height: 17px; border-radius: 50%; font-size: 10px; font-weight: bold; display: flex; justify-content: center; align-items: center; }
+.fb-chord { background: #2563eb; color: #fff; box-shadow: 0 0 4px #000; }
+.fb-scale { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid #10b981; font-size: 9px; }
+.fb-nums { display: flex; margin-left: 26px; font-size: 10px; color: #777; margin-top: 3px; }
+.fb-nums span { width: 38px; text-align: center; }
+.help-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 100; justify-content: center; align-items: center; padding: 16px; }
+.help-overlay.open { display: flex; }
+.help-box { background: #1a1a1a; border: 1px solid #3b82f6; border-radius: 10px; max-width: 640px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px; color: #ddd; font-size: 14px; line-height: 1.55; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+.help-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 14px; }
+.help-header h3 { margin: 0; color: #60a5fa; font-size: 18px; }
+.help-box h4 { color: #34d399; margin: 14px 0 6px; font-size: 15px; }
+.help-box ul { margin: 0; padding-left: 18px; }
+.help-box li { margin-bottom: 6px; }
 
-  .top-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-  .top-header h2 { margin: 0; }
-  .btn-help { background: #1e293b; color: #93c5fd; border: 1px solid #3b82f6; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; }
-  .btn-help:hover { background: #2563eb; color: #fff; }
-
-  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  input[type="text"] { font-size: 18px; padding: 10px 14px; width: 320px; border-radius: 6px; border: 1px solid #444; background: #1e1e1e; color: #fff; font-family: monospace; }
-  .btn-play { background: #2563eb; color: #fff; border: none; padding: 11px 18px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; }
-  .btn-play:hover { background: #1d4ed8; }
-  .btn-stop { background: #dc2626; color: #fff; border: none; padding: 11px 14px; font-size: 15px; border-radius: 6px; cursor: pointer; }
-  select, input[type="number"] { padding: 10px; border-radius: 6px; border: 1px solid #444; background: #1e1e1e; color: #fff; font-size: 14px; }
-  .presets button { margin: 10px 4px 16px 0; padding: 6px 10px; background: #262626; color: #ddd; border: 1px solid #444; border-radius: 4px; cursor: pointer; font-size: 13px; }
-  .presets button:hover { background: #383838; }
-  .step-card { background: #1a1a1a; padding: 16px; border-radius: 8px; margin-bottom: 16px; border: 2px solid #2a2a2a; transition: border-color 0.15s, background 0.15s; }
-  .step-card.playing { border-color: #3b82f6; background: #1e2536; }
-  .header-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-  .chord-title { font-size: 20px; font-weight: bold; color: #60a5fa; }
-  .mini-btn { background: #2d3748; color: #fff; border: 1px solid #4a5568; padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 13px; margin-left: 6px; }
-  .mini-btn:hover { background: #4a5568; }
-  .scale-tag { background: #065f46; color: #a7f3d0; padding: 4px 10px; border-radius: 4px; font-size: 13px; font-weight: 500; }
-  .meta { font-size: 14px; color: #bbb; line-height: 1.6; }
-  .badge { display: inline-block; background: #2563eb; color: #fff; padding: 1px 6px; border-radius: 4px; margin-right: 4px; font-family: monospace; font-size: 12px; }
-  .piano { display: flex; position: relative; height: 110px; margin-top: 12px; user-select: none; }
-  .white { width: 32px; height: 110px; background: #f3f4f6; border: 1px solid #888; color: #111; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 5px; font-size: 10px; font-weight: bold; box-sizing: border-box; cursor: pointer; }
-  .white:active { background: #d1d5db; }
-  .black { width: 20px; height: 68px; background: #18181b; color: #fff; position: absolute; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 5px; font-size: 9px; border-radius: 0 0 3px 3px; cursor: pointer; }
-  .black:active { background: #3f3f46; }
-  .chord-tone { background: #2563eb !important; color: #fff !important; }
-  .scale-tone { background: #10b981 !important; color: #052e16 !important; }
-  .legend { display: flex; gap: 16px; font-size: 13px; margin-bottom: 14px; color: #aaa; }
-  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
-
-/* Guitar fretboard*/
-  .fretboard-wrap { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #333; overflow-x: auto; }
-  .fretboard-title { font-size: 13px; color: #bbb; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
-  .fretboard { display: inline-flex; flex-direction: column; background: #261c15; border: 2px solid #4a3525; border-radius: 4px; padding: 6px 0; user-select: none; }
-  .fb-row { display: flex; align-items: center; height: 22px; position: relative; }
-  .fb-row::before { content: ''; position: absolute; left: 26px; right: 0; height: 1px; background: #8c7b70; z-index: 1; }
-  .fb-row[data-str="5"]::before, .fb-row[data-str="4"]::before { height: 2px; background: #a8988c; }
-  .fb-open { width: 26px; text-align: center; font-size: 11px; font-weight: bold; color: #aaa; z-index: 2; cursor: pointer; }
-  .fb-fret { width: 38px; height: 22px; border-right: 2px solid #6b5b4f; display: flex; justify-content: center; align-items: center; position: relative; z-index: 2; cursor: pointer; }
-  .fb-fret:first-of-type { border-left: 4px solid #d6cbb8; }
-  .fb-dot { width: 17px; height: 17px; border-radius: 50%; font-size: 10px; font-weight: bold; display: flex; justify-content: center; align-items: center; }
-  .fb-chord { background: #2563eb; color: #fff; box-shadow: 0 0 4px #000; }
-  .fb-scale { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid #10b981; font-size: 9px; }
-  .fb-nums { display: flex; margin-left: 26px; font-size: 10px; color: #777; margin-top: 3px; }
-  .fb-nums span { width: 38px; text-align: center; }
-
-  .piano-wrap { overflow-x: auto; padding-bottom: 4px; }
-  @media (max-width: 600px) {
-    body { padding: 12px; }
-    h2 { font-size: 18px; }
-    input[type="text"] { width: 100%; box-sizing: border-box; font-size: 16px; }
-    .controls { gap: 8px; }
-    .controls select, .controls button { flex: 1 1 auto; text-align: center; }
-  }
-
-  .help-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 100; justify-content: center; align-items: center; padding: 16px; }
-  .help-overlay.open { display: flex; }
-  .help-box { background: #1a1a1a; border: 1px solid #3b82f6; border-radius: 10px; max-width: 640px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px; color: #ddd; font-size: 14px; line-height: 1.55; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
-  .help-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 14px; }
-  .help-header h3 { margin: 0; color: #60a5fa; font-size: 18px; }
-  .help-box h4 { color: #34d399; margin: 14px 0 6px; font-size: 15px; }
-  .help-box ul { margin: 0; padding-left: 18px; }
-  .help-box li { margin-bottom: 6px; }
+@media (max-width: 600px) {
+  body { padding: 12px; }
+  h2 { font-size: 17px; }
+  input[type="text"] { width: 100%; box-sizing: border-box; font-size: 16px; }
+  .controls { gap: 8px; }
+  .controls select, .controls button { flex: 1 1 auto; text-align: center; font-size: 13px; padding: 8px; }
+  .presets select { font-size: 13px; padding: 8px; width: 100%; }
+}
 
 </style>
 </head>
 <body>
 
 <div class="top-header">
-  <h2>Парсер аккордов, ладов и WebAudio Синтезатор</h2>
-  <button class="btn-help" onclick="toggleHelp(true)" title="Краткое руководство по функциям">❓ Справка</button>
+  <h2 id="appTitle">Парсер аккордов, ладов и WebAudio Синтезатор</h2>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <button class="btn-help" id="langBtn" onclick="toggleLanguage()" title="Switch language / Сменить язык">🌐 EN</button>
+    <button class="btn-help" id="helpBtn" onclick="toggleHelp(true)" title="Краткое руководство">❓ Справка</button>
+  </div>
 </div>
 
 <div class="controls">
-  <input type="text" id="progInput" value="Dm9 -> G7#9b13 -> Cmaj9#11" placeholder="Например: Dm7 G7 Cmaj7" oninput="render()" />
+  <input type="text" id="progInput" value="Dm9 G7#9b13 Cmaj9#11" placeholder="Например: Dm7 G7 Cmaj7" oninput="render()" onfocus="showQuickBar(true)" />
+  <div id="quickBar" class="quick-bar">
+    <button type="button" onmousedown="insertToken('m')">m</button>
+    <button type="button" onmousedown="insertToken('7')">7</button>
+    <button type="button" onmousedown="insertToken('maj7')">maj7</button>
+    <button type="button" onmousedown="insertToken('9')">9</button>
+    <button type="button" onmousedown="insertToken('#')">#</button>
+    <button type="button" onmousedown="insertToken('b')">b</button>
+    <button type="button" onmousedown="insertToken('/')">/</button>
+    <button type="button" onmousedown="insertToken(' ')" style="background:#374151;">Пробел</button>
+    <button type="button" onclick="showQuickBar(false)" style="background:#065f46; margin-left:auto;">✓ Готово</button>
+  </div>
   <button class="mini-btn" onclick="transposeProgression(-1)" title="Сдвинуть на полутон вниз">−1 пт</button>
   <button class="mini-btn" onclick="transposeProgression(1)" title="Сдвинуть на полутон вверх">+1 пт</button>
   <button class="btn-play" onclick="playProgression()">▶ Играть</button>
   <button class="btn-stop" onclick="stopPlayback()">■ Стоп</button>
   <button class="mini-btn" onclick="exportMIDI()" title="Скачать прогрессию в формате MIDI">💾 MIDI</button>
-
-
   <label style="font-size:13px; color:#ddd; cursor:pointer; display:flex; align-items:center; gap:4px;">
     <input type="checkbox" id="loopCheck"> Loop
   </label>
   <label style="font-size:13px; color:#aaa;">Темп: <input type="number" id="bpmInput" value="95" min="40" max="220" style="width:60px;"></label>
+
   <select id="waveSelect" title="Тембр синтезатора">
     <option value="epiano" selected>Тембр: Rhodes / E-Piano</option>
+    <option value="guitar">Тембр: Акустическая гитара</option>
     <option value="pad">Тембр: Мягкий Pad</option>
-    <option value="pluck">Тембр: Акустика / Pluck</option>
+    <option value="pluck">Тембр: Синт-щипок / Pluck</option>
+  </select>
+
+  <select id="rhythmSelect" title="Стиль аккомпанемента при воспроизведении">
+    <option value="block" selected>Ритм: Ровный аккорд</option>
+    <option value="swing">Ритм: Джазовый свинг</option>
+    <option value="bossa">Ритм: Босса-нова</option>
+    <option value="arp">Ритм: Арпеджио / Перебор</option>
   </select>
   <select id="handSelect" title="Выбор руки для отображения пальцев на клавишах" onchange="render()">
     <option value="rh" selected>Клавиши: Правая рука (ПР)</option>
@@ -118,24 +142,28 @@
     <option value="both" selected>Вид: Пианино + Гитара</option>
     <option value="piano">Вид: Только Пианино</option>
     <option value="guitar">Вид: Только Гитара</option>
-  </select>  
-</div>
-
-<div class="presets" style="margin: 12px 0 16px;">
-  <select id="presetSelect" onchange="if(this.value) setProg(this.value)" style="width: 100%; max-width: 520px; border-color: #3b82f6;">
-    <option value="">-- Выбрать готовую прогрессию (пример) --</option>
-    <option value="Cm7">Одиночный аккорд: Cm7 (разбор одного трезвучия/септаккорда)</option>
-    <option value="Dm7 -> G7 -> Cmaj7">Джазовый оборот II–V–I (классика в мажоре)</option>
-    <option value="Dm7b5 -> G7b9 -> Cm(maj7)">Минорный оборот II–V–i (напряжённое разрешение)</option>
-    <option value="Dm9 -> G7#9b13 -> Cmaj9#11" selected>Альтерированный II–V–I (богатые джазовые краски)</option>
-    <option value="Fmaj7 -> Em7 -> Dm7 -> Cmaj7">Нео-соул спуск (плавное движение вниз)</option>
-    <option value="Cmaj7 -> C7/E -> Fmaj7 -> Dm7/G">Слэш-бас: C7/E, Dm7/G (плавная линия баса)</option>
   </select>
 </div>
 
+<div class="presets">
+  <select id="presetSelect" onchange="if(this.value) setProg(this.value)" style="flex: 1 1 260px; max-width: 520px; border-color: #3b82f6;">
+    <option value="">-- Выбрать готовую прогрессию --</option>
+    <optgroup label="Встроенные шаблоны">
+      <option value="Cm7">Одиночный аккорд: Cm7</option>
+      <option value="Dm7 G7 Cmaj7">Джаз II–V–I (мажор)</option>
+      <option value="Dm7b5 G7b9 Cm(maj7)">Джаз II–V–i (минор)</option>
+      <option value="Dm9 G7#9b13 Cmaj9#11" selected>Альтерированный II–V–I</option>
+      <option value="Fmaj7 Em7 Dm7 Cmaj7">Нео-соул спуск</option>
+      <option value="Cmaj7 C7/E Fmaj7 Dm7/G">Слэш-бас: C7/E, Dm7/G</option>
+    </optgroup>
+    <optgroup label="Мои сохранённые прогрессии" id="customPresetsGroup"></optgroup>
+  </select>
+  <button class="mini-btn" onclick="saveCustomPreset()" title="Сохранить текущую прогрессию в список">⭐ Сохранить</button>
+  <button class="mini-btn" onclick="deleteCustomPreset()" title="Удалить выбранную пользовательскую прогрессию" style="color:#fca5a5;">🗑</button>
+</div>
 
 <div class="legend">
-  <span><i class="dot" style="background:#2563eb"></i>Звуки аккорда (клик по клавише = звук)</span>
+  <span><i class="dot" style="background:#2563eb"></i>Звуки аккорда (клик = звук)</span>
   <span><i class="dot" style="background:#10b981"></i>Ноты лада (импровизация)</span>
 </div>
 
@@ -147,13 +175,12 @@
       <h3>Как пользоваться Chord Parser</h3>
       <button class="btn-stop" style="padding:5px 10px; font-size:13px;" onclick="toggleHelp(false)">✕ Закрыть</button>
     </div>
+
     <h4>0. Главная задача: расшифровка любого аккорда</h4>
     <ul>
-      <li><strong>Перевод из букв в ноты:</strong> вы просто вводите буквенное обозначение аккорда (например, <code>Am</code>, <code>F#m7</code> или <code>G7#9</code>), и программа мгновенно находит все ноты, из которых он состоит.</li>
-      <li><strong>Готовая постановка рук:</strong> приложение сразу подсвечивает нужные клавиши на пианино и лады на 6-струнном гитарном грифе, подсказывая, какими пальцами удобнее всего зажать этот аккорд.</li>
-      <li><strong>Проверка на слух:</strong> любой найденный аккорд можно сразу прослушать, нажав кнопку <strong>🎹 Аккорд</strong> или <strong>🎸 Гитара</strong> на его карточке.</li>
+      <li><strong>Перевод из букв в ноты:</strong> введите обозначение аккорда (например, <code>Am</code>, <code>F#m7</code> или <code>G7#9</code>), и программа найдёт все его ноты.</li>
+      <li><strong>Готовая постановка рук:</strong> подсвечивает нужные клавиши на пианино и лады на 6-струнном гитарном грифе с удобными пальцами.</li>
     </ul>
-
 
     <h4>1. Зачем нужны прогрессии и готовые шаблоны</h4>
     <ul>
@@ -169,112 +196,376 @@
       <li><strong>Свой ввод и сдвиг:</strong> можно вписать любые свои аккорды через пробел, запятую или <code>-></code>, а кнопками <strong>−1 пт / +1 пт</strong> сдвинуть всю песню ниже или выше под свой голос.</li>
     </ul>
 
-
     <h4>2. Умное голосоведение и раскладки</h4>
     <ul>
-      <li><strong>Голосоведение (обращения)</strong> — программа сама переставляет ноты внутри аккорда так, чтобы пальцам не приходилось прыгать по всей клавиатуре.</li>
-      <li><strong>Режим Rootless (без тоники)</strong> — убирает главную ноту (бас) из аккорда, оставляя только «краски». Используется, когда бас уже играет басист или синтезатор.</li>
-      <li><strong>Цифры в скобках [1] – [5]</strong> — рекомендуемые пальцы: <strong>1</strong> — большой, <strong>5</strong> — мизинец.</li>
+      <li><strong>Голосоведение</strong> — автоматический подбор обращений для плавного перехода между аккордами.</li>
+      <li><strong>Режим Rootless</strong> — убирает бас из аккорда, оставляя джазовые «краски» (удобно при игре с басистом).</li>
+      <li><strong>Цифры [1] – [5]</strong> — рекомендуемые пальцы: <strong>1</strong> — большой, <strong>5</strong> — мизинец.</li>
     </ul>
 
-    <h4>3. Цвета на клавишах и гитарном грифе</h4>
+    <h4>3. Цвета, звук и сохранение</h4>
     <ul>
-      <li><strong style="color:#60a5fa;">Синие ноты</strong> — звуки самого аккорда (опора гармонии).</li>
-      <li><strong style="color:#34d399;">Зелёные ноты (Лад)</strong> — безопасные ноты, по которым можно смело сочинять мелодию или соло поверх этого аккорда.</li>
-      <li>На любую клавишу или лад грифа можно нажать, чтобы услышать ноту.</li>
-    </ul>
-
-    <h4>4. Звук и сохранение</h4>
-    <ul>
-      <li><strong>Loop</strong> — зацикливает проигрывание по кругу, чтобы тренировать соло или аккомпанемент.</li>
-      <li><strong>💾 MIDI</strong> — скачивает файл с готовыми нотами для открытия в нотных редакторах (например, MuseScore) или студийных программах.</li>
+      <li><strong style="color:#60a5fa;">Синие ноты</strong> — звуки аккорда. <strong style="color:#34d399;">Зелёные ноты</strong> — гамма (лад) для импровизации.</li>
+      <li><strong>Loop и Ритм-паттерны</strong> — зацикливают проигрывание в стиле ровного аккорда, свинга, босса-новы или перебора.</li>
+      <li><strong>⭐ Сохранить</strong> — запоминает ваши прогрессии в память устройства. <strong>💾 MIDI</strong> — скачивает нотный файл для редакторов (MuseScore и др.).</li>
     </ul>
   </div>
 </div>
 
 <script>
-// === 1. WEB AUDIO API СИНТЕЗАТОР ===
+// === MODULE: i18n.js ===
+let currentLang = localStorage.getItem('chord_parser_lang') || 'ru';
+
+const I18N = {
+  ru: {
+    title: 'Парсер аккордов, ладов и WebAudio Синтезатор',
+    helpBtn: '❓ Справка',
+    placeholder: 'Например: Dm7 G7 Cmaj7',
+    spaceBtn: 'Пробел',
+    doneBtn: '✓ Готово',
+    semiDown: '−1 пт',
+    semiUp: '+1 пт',
+    playBtn: '▶ Играть',
+    stopBtn: '■ Стоп',
+    tempoLabel: 'Темп:',
+    waves: {
+      epiano: 'Тембр: Rhodes / E-Piano',
+      guitar: 'Тембр: Акустическая гитара',
+      pad: 'Тембр: Мягкий Pad',
+      pluck: 'Тембр: Синт-щипок / Pluck'
+    },
+    rhythms: {
+      block: 'Ритм: Ровный аккорд',
+      swing: 'Ритм: Джазовый свинг',
+      bossa: 'Ритм: Босса-нова',
+      arp: 'Ритм: Арпеджио / Перебор'
+    },
+    hands: {
+      rh: 'Клавиши: Правая рука (ПР)',
+      lh: 'Клавиши: Левая рука (ЛР)'
+    },
+    voicings: {
+      full: 'Раскладка: Полная',
+      rootless: 'Раскладка: Rootless (без тоники)'
+    },
+    views: {
+      both: 'Вид: Пианино + Гитара',
+      piano: 'Вид: Только Пианино',
+      guitar: 'Вид: Только Гитара'
+    },
+    presetPlaceholder: '-- Выбрать готовую прогрессию --',
+    presetBuiltIn: 'Встроенные шаблоны',
+    presetCustom: 'Мои сохранённые прогрессии',
+    presets: {
+      'Cm7': 'Одиночный аккорд: Cm7',
+      'Dm7 G7 Cmaj7': 'Джаз II–V–I (мажор)',
+      'Dm7b5 G7b9 Cm(maj7)': 'Джаз II–V–i (минор)',
+      'Dm9 G7#9b13 Cmaj9#11': 'Альтерированный II–V–I',
+      'Fmaj7 Em7 Dm7 Cmaj7': 'Нео-соул спуск',
+      'Cmaj7 C7/E Fmaj7 Dm7/G': 'Слэш-бас: C7/E, Dm7/G'
+    },
+    saveBtn: '⭐ Сохранить',
+    legendChord: 'Звуки аккорда (клик = звук)',
+    legendScale: 'Ноты лада (импровизация)',
+    rootOrder: 'Основной вид',
+    invSuffix: '-е обращение',
+    cardChordBtn: '🎹 Аккорд',
+    cardGuitarBtn: '🎸 Гитара',
+    cardScaleBtn: '🎵 Гамма',
+    scaleLabel: 'Лад:',
+    formulaLabel: 'Формула:',
+    bassLabel: 'Бас:',
+    rhLabel: 'Пальцы ПР (правая):',
+    lhLabel: 'Пальцы ЛР (левая):',
+    tabLabel: 'Табулатура (6→1 струны):',
+    scaleNotesLabel: 'Звукоряд лада:',
+    fretTitle: '🎸 Гриф:',
+    posLabel: 'Позиция',
+    onePosLabel: '1 позиция',
+    tabShort: 'Таб:',
+    keyTitle: 'Нажмите, чтобы сыграть',
+    fretStr: 'Струна',
+    fretNum: 'лад',
+    promptPresetName: 'Введите название для этой прогрессии (например, «Моя песня»):',
+    alertSelectCustom: 'Выберите сначала вашу сохранённую прогрессию из раздела «Мои сохранённые прогрессии».',
+    confirmDelete: 'Удалить',
+    scales: {
+      'Ионийский (натуральный мажор)': 'Ионийский (натуральный мажор)',
+      'Лидийский (мажор с #4)': 'Лидийский (мажор с #4)',
+      'Миксолидийский (доминантовый)': 'Миксолидийский (доминантовый)',
+      'Дорийский (джазовый минор)': 'Дорийский (джазовый минор)',
+      'Эолийский (натуральный минор)': 'Эолийский (натуральный минор)',
+      'Мелодический минор': 'Мелодический минор',
+      'Локрийский (полууменьшённый)': 'Локрийский (полууменьшённый)',
+      'Альтерированный лад (Super Locrian)': 'Альтерированный лад (Super Locrian)',
+      'Уменьшённый (тон-полутон)': 'Уменьшённый (тон-полутон)'
+    },
+    helpTitle: 'Как пользоваться Chord Parser',
+    helpClose: '✕ Закрыть',
+    helpBody: `
+      <h4>0. Главная задача: расшифровка любого аккорда</h4>
+      <ul>
+        <li><strong>Перевод из букв в ноты:</strong> введите обозначение аккорда (например, <code>Am</code>, <code>F#m7</code> или <code>G7#9</code>), и программа найдёт все его ноты.</li>
+        <li><strong>Готовая постановка рук:</strong> подсвечивает нужные клавиши на пианино и лады на 6-струнном гитарном грифе с удобными пальцами.</li>
+      </ul>
+      <h4>1. Зачем нужны прогрессии и готовые шаблоны</h4>
+      <ul>
+        <li><strong>Прогрессия</strong> — это цепочка аккордов через пробел (например, <code>Dm7 G7 Cmaj7</code>). Программа показывает, как плавно переходить от аккорда к аккорду без скачков рук.</li>
+        <li><strong>Слэш-аккорды (<code>C7/E</code>)</strong> — аккорд слева играется сверху, а нота справа (<code>E</code>) звучит как отдельный бас.</li>
+        <li><strong>Кнопки −1 пт / +1 пт</strong> — сдвигают всю песню ниже или выше под ваш голос.</li>
+      </ul>
+      <h4>2. Умное голосоведение и раскладки</h4>
+      <ul>
+        <li><strong>Голосоведение</strong> — автоматический подбор обращений для плавного перехода между аккордами.</li>
+        <li><strong>Режим Rootless</strong> — убирает бас из аккорда, оставляя джазовые «краски» (удобно при игре с басистом).</li>
+        <li><strong>Цифры [1] – [5]</strong> — рекомендуемые пальцы: <strong>1</strong> — большой, <strong>5</strong> — мизинец.</li>
+      </ul>
+      <h4>3. Цвета, звук и сохранение</h4>
+      <ul>
+        <li><strong style="color:#60a5fa;">Синие ноты</strong> — звуки аккорда. <strong style="color:#34d399;">Зелёные ноты</strong> — гамма (лад) для импровизации.</li>
+        <li><strong>Loop и Ритм-паттерны</strong> — зацикливают проигрывание в стиле ровного аккорда, свинга, босса-новы или перебора.</li>
+        <li><strong>⭐ Сохранить</strong> — запоминает ваши прогрессии в память устройства. <strong>💾 MIDI</strong> — скачивает нотный файл для редакторов (MuseScore и др.).</li>
+      </ul>`
+  },
+  en: {
+    title: 'Chord Parser, Scales & WebAudio Synth',
+    helpBtn: '❓ Help',
+    placeholder: 'e.g. Dm7 G7 Cmaj7',
+    spaceBtn: 'Space',
+    doneBtn: '✓ Done',
+    semiDown: '−1 st',
+    semiUp: '+1 st',
+    playBtn: '▶ Play',
+    stopBtn: '■ Stop',
+    tempoLabel: 'Tempo:',
+    waves: {
+      epiano: 'Tone: Rhodes / E-Piano',
+      guitar: 'Tone: Acoustic Guitar',
+      pad: 'Tone: Warm Pad',
+      pluck: 'Tone: Synth Pluck'
+    },
+    rhythms: {
+      block: 'Rhythm: Block Chords',
+      swing: 'Rhythm: Jazz Swing',
+      bossa: 'Rhythm: Bossa Nova',
+      arp: 'Rhythm: Arpeggio / Strum'
+    },
+    hands: {
+      rh: 'Keys: Right Hand (RH)',
+      lh: 'Keys: Left Hand (LH)'
+    },
+    voicings: {
+      full: 'Voicing: Full',
+      rootless: 'Voicing: Rootless'
+    },
+    views: {
+      both: 'View: Piano + Guitar',
+      piano: 'View: Piano Only',
+      guitar: 'View: Guitar Only'
+    },
+    presetPlaceholder: '-- Choose a preset progression --',
+    presetBuiltIn: 'Built-in Templates',
+    presetCustom: 'My Saved Progressions',
+    presets: {
+      'Cm7': 'Single Chord: Cm7',
+      'Dm7 G7 Cmaj7': 'Jazz II–V–I (Major)',
+      'Dm7b5 G7b9 Cm(maj7)': 'Jazz II–V–i (Minor)',
+      'Dm9 G7#9b13 Cmaj9#11': 'Altered II–V–I',
+      'Fmaj7 Em7 Dm7 Cmaj7': 'Neo-Soul Descent',
+      'Cmaj7 C7/E Fmaj7 Dm7/G': 'Slash Bass: C7/E, Dm7/G'
+    },
+    saveBtn: '⭐ Save',
+    legendChord: 'Chord tones (click = play)',
+    legendScale: 'Scale tones (improvisation)',
+    rootOrder: 'Root position',
+    invSuffix: ' inv.',
+    cardChordBtn: '🎹 Chord',
+    cardGuitarBtn: '🎸 Guitar',
+    cardScaleBtn: '🎵 Scale',
+    scaleLabel: 'Scale:',
+    formulaLabel: 'Formula:',
+    bassLabel: 'Bass:',
+    rhLabel: 'RH Fingering:',
+    lhLabel: 'LH Fingering:',
+    tabLabel: 'Tab (6→1 strings):',
+    scaleNotesLabel: 'Scale notes:',
+    fretTitle: '🎸 Fretboard:',
+    posLabel: 'Position',
+    onePosLabel: '1 position',
+    tabShort: 'Tab:',
+    keyTitle: 'Click to play',
+    fretStr: 'String',
+    fretNum: 'fret',
+    promptPresetName: 'Enter a name for this progression (e.g., "My Song"):',
+    alertSelectCustom: 'Please select a custom progression from "My Saved Progressions" first.',
+    confirmDelete: 'Delete',
+    scales: {
+      'Ионийский (натуральный мажор)': 'Ionian (Major Scale)',
+      'Лидийский (мажор с #4)': 'Lydian (#4 Major)',
+      'Миксолидийский (доминантовый)': 'Mixolydian (Dominant)',
+      'Дорийский (джазовый минор)': 'Dorian (Jazz Minor)',
+      'Эолийский (натуральный минор)': 'Aeolian (Natural Minor)',
+      'Мелодический минор': 'Melodic Minor',
+      'Локрийский (полууменьшённый)': 'Locrian (Half-Diminished)',
+      'Альтерированный лад (Super Locrian)': 'Altered Scale (Super Locrian)',
+      'Уменьшённый (тон-полутон)': 'Diminished (Whole-Half)'
+    },
+    helpTitle: 'How to Use Chord Parser',
+    helpClose: '✕ Close',
+    helpBody: `
+      <h4>0. Core Purpose: Instant Chord Decoder</h4>
+      <ul>
+        <li><strong>Letters to Notes:</strong> Type any chord symbol (e.g., <code>Am</code>, <code>F#m7</code>, or <code>G7#9</code>) to instantly find all its notes.</li>
+        <li><strong>Hand Fingerings:</strong> Highlights keys on the piano and frets on the 6-string guitar with comfortable fingerings.</li>
+      </ul>
+      <h4>1. Progressions & Templates</h4>
+      <ul>
+        <li><strong>Progression</strong> — a sequence of chords separated by spaces (e.g., <code>Dm7 G7 Cmaj7</code>). Shows smooth transitions without awkward hand jumps.</li>
+        <li><strong>Slash Chords (<code>C7/E</code>)</strong> — plays the chord on top with the specified bass note (<code>E</code>) at the bottom.</li>
+        <li><strong>−1 st / +1 st buttons</strong> — transpose the entire progression down or up by semitones.</li>
+      </ul>
+      <h4>2. Voice Leading & Voicings</h4>
+      <ul>
+        <li><strong>Voice Leading</strong> — automatically picks chord inversions for minimal finger movement.</li>
+        <li><strong>Rootless Mode</strong> — omits the root note, leaving rich jazz extensions (ideal when playing with a bassist).</li>
+        <li><strong>Numbers [1] – [5]</strong> — recommended piano fingers: <strong>1</strong> = thumb, <strong>5</strong> = pinky.</li>
+      </ul>
+      <h4>3. Colors, Audio & Export</h4>
+      <ul>
+        <li><strong style="color:#60a5fa;">Blue notes</strong> — chord tones. <strong style="color:#34d399;">Green notes</strong> — safe scale notes for soloing.</li>
+        <li><strong>Loop & Rhythms</strong> — loops playback using block chords, jazz swing, bossa nova, or arpeggio patterns.</li>
+        <li><strong>⭐ Save</strong> — stores custom progressions locally. <strong>💾 MIDI</strong> — downloads a standard MIDI file for DAWs or MuseScore.</li>
+      </ul>`
+  }
+};
+
+function t(key) {
+	return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ru[key] || key;
+}
+
+// === MODULE: synth.js ===
 let audioCtx = null;
+let masterBus = null;
+let wafPlayer = null;
 let playTimers = new Array();
 
 function initAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    const compressor = audioCtx.createDynamicsCompressor();
+    compressor.threshold.value = -16;
+    compressor.knee.value = 12;
+    compressor.ratio.value = 4;
+
+    const sampleRate = audioCtx.sampleRate;
+    const length = Math.floor(sampleRate * 1.4);
+    const impulse = audioCtx.createBuffer(2, length, sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = impulse.getChannelData(ch);
+      for (let i = 0; i < length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 2.8);
+      }
+    }
+    const convolver = audioCtx.createConvolver();
+    convolver.buffer = impulse;
+
+    const wetGain = audioCtx.createGain();
+    wetGain.gain.value = 0.22;
+    const dryGain = audioCtx.createGain();
+    dryGain.gain.value = 0.88;
+
+    masterBus = audioCtx.createGain();
+    masterBus.connect(dryGain);
+    masterBus.connect(convolver);
+    convolver.connect(wetGain);
+    dryGain.connect(compressor);
+    wetGain.connect(compressor);
+    compressor.connect(audioCtx.destination);
+
+    // Инициализация WebAudioFont (если скрипты сэмплов загрузились)
+    if (typeof WebAudioFontPlayer !== 'undefined') {
+      wafPlayer = new WebAudioFontPlayer();
+      if (typeof _tone_0040_Aspirin_sf2_file !== 'undefined') {
+        wafPlayer.loader.decodeAfterLoading(audioCtx, '_tone_0040_Aspirin_sf2_file');
+      }
+      if (typeof _tone_0240_Aspirin_sf2_file !== 'undefined') {
+        wafPlayer.loader.decodeAfterLoading(audioCtx, '_tone_0240_Aspirin_sf2_file');
+      }
+      if (typeof _tone_0890_Aspirin_sf2_file !== 'undefined') {
+        wafPlayer.loader.decodeAfterLoading(audioCtx, '_tone_0890_Aspirin_sf2_file');
+      }
+    }
+  }
   if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function getWafPreset(waveMode) {
+  if (!wafPlayer) return null;
+  if (waveMode === 'epiano' && typeof _tone_0040_Aspirin_sf2_file !== 'undefined') return _tone_0040_Aspirin_sf2_file;
+  if (waveMode === 'guitar' && typeof _tone_0240_Aspirin_sf2_file !== 'undefined') return _tone_0240_Aspirin_sf2_file;
+  if (waveMode === 'pad' && typeof _tone_0890_Aspirin_sf2_file !== 'undefined') return _tone_0890_Aspirin_sf2_file;
+  return null;
 }
 
 function midiToFreq(midi) {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-function playNote(midi, duration = 1.2, delay = 0, gainLevel = 0.16) {
+function playNote(midi, duration = 1.2, delay = 0, gainLevel = 0.22, forcePreset = null) {
   initAudio();
   const now = audioCtx.currentTime + delay;
-  const waveMode = document.getElementById('waveSelect').value;
+  const waveMode = forcePreset || document.getElementById('waveSelect').value;
+  const wafPreset = getWafPreset(waveMode);
 
-  const osc1 = audioCtx.createOscillator();
-  const osc2 = audioCtx.createOscillator();
+  // Если загружен живой сэмпл SoundFont — играем им через мастер-шину с реверберацией
+  if (wafPlayer && wafPreset) {
+    wafPlayer.queueWaveTable(audioCtx, masterBus, wafPreset, now, midi, duration, gainLevel * 1.6);
+    return;
+  }
+
+  // Резервный встроенный синтезатор (если нет интернета при первом запуске)
+  const freq = midiToFreq(midi);
+  const osc = audioCtx.createOscillator();
   const filter = audioCtx.createBiquadFilter();
   const gain = audioCtx.createGain();
 
-  if (waveMode === 'epiano') {
-    osc1.type = 'triangle';
-    osc2.type = 'sine';
-    osc2.detune.value = 6;
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(1800, now);
-    filter.frequency.exponentialRampToValueAtTime(450, now + duration);
-  } else if (waveMode === 'pad') {
-    osc1.type = 'sawtooth';
-    osc2.type = 'triangle';
-    osc2.detune.value = 12;
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(900, now);
-  } else {
-    osc1.type = 'sawtooth';
-    osc2.type = 'square';
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(2400, now);
-    filter.frequency.exponentialRampToValueAtTime(300, now + duration * 0.7);
-  }
+  osc.type = waveMode === 'pad' ? 'sawtooth' : 'triangle';
+  osc.frequency.setValueAtTime(freq, now);
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(waveMode === 'pad' ? 1100 : 2200, now);
 
-  osc1.frequency.setValueAtTime(midiToFreq(midi), now);
-  osc2.frequency.setValueAtTime(midiToFreq(midi), now);
-
-  const attack = waveMode === 'pad' ? 0.18 : 0.02;
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(gainLevel, now + attack);
+  gain.gain.linearRampToValueAtTime(gainLevel, now + (waveMode === 'pad' ? 0.15 : 0.02));
   gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-  osc1.connect(filter);
-  osc2.connect(filter);
+  osc.connect(filter);
   filter.connect(gain);
-  gain.connect(audioCtx.destination);
-
-  osc1.start(now);
-  osc2.start(now);
-  osc1.stop(now + duration + 0.05);
-  osc2.stop(now + duration + 0.05);
+  gain.connect(masterBus);
+  osc.start(now);
+  osc.stop(now + duration + 0.05);
 }
 
 function playChordSound(bassIdx, voicing, duration = 1.4) {
-  playNote(48 + bassIdx, duration, 0, 0.22);
+  playNote(48 + bassIdx, duration, 0, 0.28);
   voicing.forEach((semi, idx) => {
-    playNote(60 + semi, duration, idx * 0.025, 0.14);
+    playNote(60 + semi, duration, idx * 0.025, 0.20);
   });
 }
 
 function playGuitarSound(midiNotes) {
+  // Для кнопки «Гитара» всегда используем тембр акустической гитары ('guitar')
   midiNotes.forEach((midi, idx) => {
-    playNote(midi, 1.5, idx * 0.045, 0.15);
+    playNote(midi, 1.6, idx * 0.045, 0.24, 'guitar');
   });
 }
 
 function playScaleSound(rootIdx, scaleIntervals) {
   stopPlayback();
-  const fullScale = [...scaleIntervals, 12];
+  const fullScale = new Array(...scaleIntervals, 12);
   fullScale.forEach((iv, i) => {
     const t = setTimeout(() => {
-      playNote(60 + rootIdx + iv, 0.45, 0, 0.16);
+      playNote(60 + rootIdx + iv, 0.5, 0, 0.22);
     }, i * 210);
     playTimers.push(t);
   });
@@ -283,10 +574,36 @@ function playScaleSound(rootIdx, scaleIntervals) {
 function stopPlayback() {
   playTimers.forEach(t => clearTimeout(t));
   playTimers = new Array();
+  if (wafPlayer && audioCtx) wafPlayer.cancelQueue(audioCtx);
   document.querySelectorAll('.step-card').forEach(el => el.classList.remove('playing'));
 }
 
-let renderedSteps = new Array();
+function playRhythmStep(chord, voicing, durationSec) {
+  const style = document.getElementById('rhythmSelect').value;
+  const bassMidi = 48 + chord.bassIdx;
+  const fifthMidi = bassMidi + 7;
+  const upperNotes = voicing.map(s => 60 + s);
+
+  if (style === 'swing') {
+    playNote(bassMidi, durationSec * 0.5, 0, 0.28);
+    playNote(fifthMidi, durationSec * 0.5, durationSec * 0.5, 0.25);
+    upperNotes.forEach(n => playNote(n, durationSec * 0.35, 0, 0.19));
+    upperNotes.forEach(n => playNote(n, durationSec * 0.30, durationSec * 0.66, 0.18));
+  } else if (style === 'bossa') {
+    playNote(bassMidi, durationSec * 0.55, 0, 0.28);
+    playNote(fifthMidi, durationSec * 0.40, durationSec * 0.62, 0.25);
+    upperNotes.forEach(n => playNote(n, durationSec * 0.25, durationSec * 0.25, 0.19));
+    upperNotes.forEach(n => playNote(n, durationSec * 0.35, durationSec * 0.75, 0.19));
+  } else if (style === 'arp') {
+    const allNotes = new Array(bassMidi, ...upperNotes);
+    const stepTime = durationSec / Math.max(4, allNotes.length);
+    allNotes.forEach((n, i) => {
+      playNote(n, durationSec * 0.9, i * stepTime, i === 0 ? 0.28 : 0.21);
+    });
+  } else {
+    playChordSound(chord.bassIdx, voicing, durationSec * 1.15);
+  }
+}
 
 function playProgression() {
   stopPlayback();
@@ -299,7 +616,7 @@ function playProgression() {
       document.querySelectorAll('.step-card').forEach(el => el.classList.remove('playing'));
       const card = document.getElementById('card-' + idx);
       if (card) card.classList.add('playing');
-      playChordSound(step.chord.bassIdx, step.voicing, (beatMs / 1000) * 1.15);
+      playRhythmStep(step.chord, step.voicing, beatMs / 1000);
     }, idx * beatMs);
     playTimers.push(t);
   });
@@ -313,25 +630,10 @@ function playProgression() {
   playTimers.push(endTimer);
 }
 
-function transposeProgression(semitones) {
-  stopPlayback();
-  const input = document.getElementById('progInput');
-  const norm = {'Db':'C#','Eb':'D#','Gb':'F#','Ab':'G#','Bb':'A#'};
-  const scaleNotes = semitones < 0 ? FLAT : SHARP;
 
-  input.value = input.value.replace(/([A-G][#b]?)/g, (note) => {
-    const idx = SHARP.indexOf(norm[note] || note);
-    if (idx === -1) return note;
-    const newIdx = (idx + semitones + 12) % 12;
-    return scaleNotes[newIdx];
-  });
-
-  render();
-}
-
-// === 2. ПАРСЕР АККОРДОВ И ЛАДОВ ===
-const SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const FLAT  = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+// === MODULE: theory.js ===
+const SHARP = new Array('C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B');
+const FLAT  = new Array('C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B');
 
 const DEG_SEMI = {
   '1':0, 'b2':1, '2':2, '#2':3, 'b3':3, '3':4, '4':5, '#4':6,
@@ -373,7 +675,7 @@ function parseChord(symbol, voicingMode = 'full') {
   const m = mainPart.match(/^([A-G][#b]?)(.*)$/);
   if (!m) return null;
   let [_, root, mods] = m;
-  const useFlats = root.includes('b') || ['F','Dm','Gm','Cm','Fm','Bbm'].includes(root);
+  const useFlats = root.includes('b') || new Array('F','Dm','Gm','Cm','Fm','Bbm').includes(root);
   const names = useFlats ? FLAT : SHARP;
   const norm = {'Db':'C#','Eb':'D#','Gb':'F#','Ab':'G#','Bb':'A#'};
   const rootIdx = SHARP.indexOf(norm[root] || root);
@@ -416,8 +718,8 @@ function parseChord(symbol, voicingMode = 'full') {
     else degs.push(alt);
   });
 
-  degs = [...new Set(degs)];
-  let voicingDegs = [...degs];
+  degs = new Array(...new Set(degs));
+  let voicingDegs = new Array(...degs);
   if (voicingDegs.length > 4 && voicingDegs.includes('5')) {
     voicingDegs = voicingDegs.filter(d => d !== '5');
   }
@@ -434,14 +736,12 @@ function parseChord(symbol, voicingMode = 'full') {
   return { symbol, root, rootIdx, bassIdx, bassNote, hasSlash: Boolean(bassPart), names, degs, pitchClasses, scaleName, scaleIntervals, scalePCs, scaleNotes };
 }
 
-
-// === 3. VOICE LEADING И ОТРИСОВКА КЛАВИАТУРЫ ===
 function optimizeVoicing(chord, prevVoicing) {
   const pcs = chord.pitchClasses;
   let candidates = new Array();
   for (let inv = 0; inv < pcs.length; inv++) {
-    const rotated = [...pcs.slice(inv), ...pcs.slice(0, inv)];
-    for (let baseOctave of [-12, 0]) {
+    const rotated = new Array(...pcs.slice(inv), ...pcs.slice(0, inv));
+    for (let baseOctave of new Array(-12, 0)) {
       let voicing = new Array();
       let current = baseOctave + rotated[0];
       voicing.push(current);
@@ -505,76 +805,205 @@ function getFingerings(voicing) {
   };
 }
 
+
+// === MODULE: guitar.js ===
+const GUITAR_TUNING = new Array(40, 45, 50, 55, 59, 64); // E2, A2, D3, G3, B3, E4
+let guitarShapeIndices = {};
+
+function findGuitarVoicings(chord) {
+  const targetPCs = chord.pitchClasses;
+  let allShapes = new Array();
+  const zones = new Array(
+    new Array(0, 4),
+    new Array(3, 6),
+    new Array(5, 8),
+    new Array(7, 10),
+    new Array(9, 12)
+  );
+
+  zones.forEach(([minF, maxF]) => {
+    for (let bassStr = 0; bassStr <= 2; bassStr++) {
+      const s0PC = GUITAR_TUNING[bassStr] % 12;
+      let bassFret = -1;
+      for (let f = minF; f <= maxF; f++) {
+        if ((s0PC + f) % 12 === chord.bassIdx) { bassFret = f; break; }
+      }
+      if (bassFret === -1) continue;
+
+      let frets = new Array(-1, -1, -1, -1, -1, -1);
+      frets[bassStr] = bassFret;
+      let usedPCs = new Set(new Array(chord.bassIdx));
+
+      for (let s = bassStr + 1; s < 6; s++) {
+        const sPC = GUITAR_TUNING[s] % 12;
+        let bestF = -1;
+        let bestScore = -999;
+
+        for (let f = minF; f <= maxF; f++) {
+          if (minF > 0 && f === 0) continue;
+          const pc = (sPC + f) % 12;
+          if (targetPCs.includes(pc)) {
+            const isNew = !usedPCs.has(pc) ? 10 : 0;
+            const dist = -Math.abs(f - bassFret);
+            if (isNew + dist > bestScore) {
+              bestScore = isNew + dist;
+              bestF = f;
+            }
+          }
+        }
+        if (bestF !== -1) {
+          frets[s] = bestF;
+          usedPCs.add((sPC + bestF) % 12);
+        }
+      }
+
+      let hasGap = false;
+      for (let s = bassStr + 1; s < 5; s++) {
+        if (frets[s] === -1 && frets[s + 1] !== -1) hasGap = true;
+      }
+      if (hasGap || usedPCs.size < Math.min(3, targetPCs.length)) continue;
+
+      const key = frets.join(',');
+      if (!allShapes.some(item => item.frets.join(',') === key)) {
+        const active = frets.filter(f => f > 0);
+        const avg = active.length ? active.reduce((a, b) => a + b, 0) / active.length : 0;
+        allShapes.push({ frets, avg });
+      }
+    }
+  });
+
+  if (allShapes.length === 0) return new Array(new Array(-1, -1, -1, -1, -1, -1));
+  allShapes.sort((a, b) => a.avg - b.avg);
+  return allShapes.map(item => item.frets);
+}
+
+function changeGuitarShape(cardIdx, delta, total) {
+  const current = guitarShapeIndices[cardIdx] || 0;
+  guitarShapeIndices[cardIdx] = (current + delta + total) % total;
+  render();
+}
+
+
+// === MODULE: app.js ===
+function toggleLanguage() {
+  currentLang = currentLang === 'ru' ? 'en' : 'ru';
+  localStorage.setItem('chord_parser_lang', currentLang);
+  applyLanguage();
+  render();
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLang;
+  document.getElementById('appTitle').textContent = t('title');
+  document.getElementById('langBtn').textContent = currentLang === 'ru' ? '🌐 EN' : '🌐 RU';
+  document.getElementById('helpBtn').textContent = t('helpBtn');
+  document.getElementById('progInput').placeholder = t('placeholder');
+
+  const qbBtns = document.querySelectorAll('#quickBar button');
+  if (qbBtns.length >= 9) {
+    qbBtns[7].textContent = t('spaceBtn');
+    qbBtns[8].textContent = t('doneBtn');
+  }
+
+  const ctrlBtns = document.querySelectorAll('.controls > button');
+  if (ctrlBtns.length >= 4) {
+    ctrlBtns[0].textContent = t('semiDown');
+    ctrlBtns[1].textContent = t('semiUp');
+    ctrlBtns[2].textContent = t('playBtn');
+    ctrlBtns[3].textContent = t('stopBtn');
+  }
+
+  const bpmLabel = document.getElementById('bpmInput').parentElement;
+  if (bpmLabel && bpmLabel.firstChild) {
+    bpmLabel.firstChild.textContent = t('tempoLabel') + ' ';
+  }
+
+  const mapSelect = (id, dict) => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    Array.from(sel.options).forEach(opt => {
+      if (dict[opt.value]) opt.textContent = dict[opt.value];
+    });
+  };
+
+  mapSelect('waveSelect', t('waves'));
+  mapSelect('rhythmSelect', t('rhythms'));
+  mapSelect('handSelect', t('hands'));
+  mapSelect('voicingMode', t('voicings'));
+  mapSelect('viewMode', t('views'));
+
+  const presetSel = document.getElementById('presetSelect');
+  if (presetSel) {
+    presetSel.options[0].textContent = t('presetPlaceholder');
+    const groups = presetSel.querySelectorAll('optgroup');
+    if (groups[0]) groups[0].label = t('presetBuiltIn');
+    if (groups[1]) groups[1].label = t('presetCustom');
+    mapSelect('presetSelect', t('presets'));
+  }
+
+  const saveBtn = document.querySelector('.presets .mini-btn');
+  if (saveBtn) saveBtn.textContent = t('saveBtn');
+
+  const legendSpans = document.querySelectorAll('.legend span');
+  if (legendSpans.length >= 2) {
+    legendSpans[0].innerHTML = `<i class="dot" style="background:#2563eb"></i>${t('legendChord')}`;
+    legendSpans[1].innerHTML = `<i class="dot" style="background:#10b981"></i>${t('legendScale')}`;
+  }
+
+  const helpBox = document.querySelector('#helpModal .help-box');
+  if (helpBox) {
+    helpBox.innerHTML = `
+      <div class="help-header">
+        <h3>${t('helpTitle')}</h3>
+        <button class="btn-stop" style="padding:5px 10px; font-size:13px;" onclick="toggleHelp(false)">${t('helpClose')}</button>
+      </div>
+      ${t('helpBody')}
+    `;
+  }
+}
+
+let renderedSteps = new Array();
+
+function showQuickBar(show) {
+  const bar = document.getElementById('quickBar');
+  if (!bar) return;
+  if (show) bar.classList.add('visible');
+  else bar.classList.remove('visible');
+}
+
+function insertToken(str) {
+  const input = document.getElementById('progInput');
+  const start = input.selectionStart || input.value.length;
+  const end = input.selectionEnd || input.value.length;
+  const val = input.value;
+  input.value = val.slice(0, start) + str + val.slice(end);
+  setTimeout(() => {
+    input.focus();
+    input.setSelectionRange(start + str.length, start + str.length);
+    render();
+  }, 0);
+}
+
 function setProg(str) {
   stopPlayback();
+  guitarShapeIndices = {};
   document.getElementById('progInput').value = str;
   render();
 }
 
-// === 5. ГИТАРНЫЙ АЛГОРИТМ И ОТРИСОВКА ГРИФА ===
-const GUITAR_TUNING = new Array(40, 45, 50, 55, 59, 64); // E2, A2, D3, G3, B3, E4 (от 6-й к 1-й)
+function transposeProgression(semitones) {
+  stopPlayback();
+  const input = document.getElementById('progInput');
+  const norm = {'Db':'C#','Eb':'D#','Gb':'F#','Ab':'G#','Bb':'A#'};
+  const scaleNotes = semitones < 0 ? FLAT : SHARP;
 
-function findGuitarVoicing(chord) {
-  const targetPCs = chord.pitchClasses;
-  let bestShape = null;
-  let bestScore = -Infinity;
-
-  // Ищем басовую струну (6-я = idx 0, 5-я = idx 1, 4-я = idx 2)
-  for (let bassStr = 0; bassStr <= 2; bassStr++) {
-    const openPC = GUITAR_TUNING[bassStr] % 12;
-    const bassFret = (chord.bassIdx - openPC + 12) % 12;
-    if (bassFret > 9) continue;
-
-    // Окно ладов шириной 4 лада вокруг позиции баса
-    const minFret = bassFret === 0 ? 1 : Math.max(1, bassFret - 1);
-    const maxFret = minFret + 3;
-
-    let frets = new Array(-1, -1, -1, -1, -1, -1);
-    frets[bassStr] = bassFret;
-    let usedPCs = new Set(new Array(chord.bassIdx));
-
-    // Подбираем ноты на струнах выше басовой
-    for (let s = bassStr + 1; s < 6; s++) {
-      const sOpenPC = GUITAR_TUNING[s] % 12;
-      let candidates = new Array();
-
-      // Проверяем открытую струну (если бас не уехал высоко) и лады в окне
-      const testFrets = bassFret <= 3 ? new Array(0) : new Array();
-      for (let f = minFret; f <= maxFret; f++) testFrets.push(f);
-
-      testFrets.forEach(f => {
-        const pc = (sOpenPC + f) % 12;
-        if (targetPCs.includes(pc)) {
-          const isNewTone = !usedPCs.has(pc);
-          candidates.push({ fret: f, pc, isNewTone });
-        }
-      });
-
-      if (candidates.length > 0) {
-        // Приоритет новым ступеням аккорда, затем более компактным ладам
-        candidates.sort((a, b) => (b.isNewTone - a.isNewTone) || (a.fret - b.fret));
-        frets[s] = candidates[0].fret;
-        usedPCs.add(candidates[0].pc);
-      }
-    }
-
-    const playedFrets = frets.filter(f => f > 0);
-    const span = playedFrets.length > 1 ? Math.max(...playedFrets) - Math.min(...playedFrets) : 0;
-    if (span > 4) continue;
-
-    // Считаем качество аппликатуры: полнота ступеней минус штраф за заглушенные струны
-    let score = usedPCs.size * 10 - span * 1.5;
-    for (let s = bassStr + 1; s < 6; s++) {
-      if (frets[s] === -1) score -= 4;
-    }
-
-    if (score > bestScore) {
-      bestScore = score;
-      bestShape = frets;
-    }
-  }
-
-  return bestShape || new Array(-1, -1, -1, -1, -1, -1);
+  input.value = input.value.replace(/([A-G][#b]?)/g, (note) => {
+    const idx = SHARP.indexOf(norm[note] || note);
+    if (idx === -1) return note;
+    const newIdx = (idx + semitones + 12) % 12;
+    return scaleNotes[newIdx];
+  });
+  render();
 }
 
 function render() {
@@ -599,10 +1028,14 @@ function render() {
     const { rh, lh } = getFingerings(voicing);
     const fingers = handMode === 'lh' ? lh : rh;
     const voicedNotes = voicing.map(semi => chord.names[semi % 12]);
-    const invLabel = voicingMode === 'rootless' ? 'Rootless' : (inversion === 0 ? 'Основной вид' : `${inversion}-е обращение`);
-    const bassInfo = chord.hasSlash ? ` | <strong>Бас:</strong> ${chord.bassNote}` : '';
+    const invLabel = voicingMode === 'rootless' ? 'Rootless' : (inversion === 0 ? t('rootOrder') : `${inversion}${t('invSuffix')}`);
+    const bassInfo = chord.hasSlash ? ` | <strong>${t('bassLabel')}</strong> ${chord.bassNote}` : '';
+    const scaleTranslated = t('scales')[chord.scaleName] || chord.scaleName;
 
-    const gFrets = findGuitarVoicing(chord);
+    const allGuitarShapes = findGuitarVoicings(chord);
+    const shapeIdx = (guitarShapeIndices[idx] || 0) % allGuitarShapes.length;
+    const gFrets = allGuitarShapes[shapeIdx];
+
     const gMidiNotes = new Array();
     gFrets.forEach((f, sIdx) => {
       if (f !== -1) gMidiNotes.push(GUITAR_TUNING[sIdx] + f);
@@ -616,21 +1049,20 @@ function render() {
       <div class="header-row">
         <div>
           <span class="chord-title">${idx + 1}. ${chord.symbol} <small style="color:#888;font-weight:normal">(${invLabel})</small></span>
-          <button class="mini-btn" onclick="playChordSound(${chord.bassIdx}, [${voicing.join(',')}])">🎹 Аккорд</button>
-          <button class="mini-btn" onclick="playGuitarSound([${gMidiNotes.join(',')}])">🎸 Гитара</button>
-          <button class="mini-btn" onclick="playScaleSound(${chord.rootIdx}, [${chord.scaleIntervals.join(',')}])">🎵 Гамма</button>
+          <button class="mini-btn" onclick="playChordSound(${chord.bassIdx}, [${voicing.join(',')}])">${t('cardChordBtn')}</button>
+          <button class="mini-btn" onclick="playGuitarSound([${gMidiNotes.join(',')}])">${t('cardGuitarBtn')}</button>
+          <button class="mini-btn" onclick="playScaleSound(${chord.rootIdx}, [${chord.scaleIntervals.join(',')}])">${t('cardScaleBtn')}</button>
         </div>
-        <span class="scale-tag">Лад: ${chord.scaleName}</span>
+        <span class="scale-tag">${t('scaleLabel')} ${scaleTranslated}</span>
       </div>
       <div class="meta">
-        <div><strong>Формула:</strong> ${chord.degs.map(d => `<span class="badge">${d}</span>`).join('')}${bassInfo}</div>
-        <div><strong>Пальцы ПР (правая):</strong> ${voicedNotes.map((n, i) => `${n} [${rh[i]}]`).join(' – ')}</div>
-        <div><strong>Пальцы ЛР (левая):</strong> ${voicedNotes.map((n, i) => `${n} [${lh[i]}]`).join(' – ')}</div>
-        <div><strong>Табулатура (6→1 струны):</strong> <code>${tabStr}</code> | <strong>Звукоряд лада:</strong> ${chord.scaleNotes.join(' – ')}</div>
+        <div><strong>${t('formulaLabel')}</strong> ${chord.degs.map(d => `<span class="badge">${d}</span>`).join('')}${bassInfo}</div>
+        <div><strong>${t('rhLabel')}</strong> ${voicedNotes.map((n, i) => `${n} [${rh[i]}]`).join(' – ')}</div>
+        <div><strong>${t('lhLabel')}</strong> ${voicedNotes.map((n, i) => `${n} [${lh[i]}]`).join(' – ')}</div>
+        <div><strong>${t('tabLabel')}</strong> <code>${tabStr}</code> | <strong>${t('scaleNotesLabel')}</strong> ${chord.scaleNotes.join(' – ')}</div>
       </div>
     `;
 
-    // Отрисовка фортепиано
     if (viewMode === 'both' || viewMode === 'piano') {
       const piano = document.createElement('div');
       piano.className = 'piano';
@@ -647,7 +1079,7 @@ function render() {
         else if (isScaleTone) cls += ' scale-tone';
 
         key.className = cls;
-        key.title = `Нажмите, чтобы сыграть ${chord.names[s % 12]}`;
+        key.title = `${t('keyTitle')} ${chord.names[s % 12]}`;
         key.onclick = () => playNote(60 + s, 0.8, 0, 0.2);
 
         if (!isBlack[s % 12]) {
@@ -666,12 +1098,18 @@ function render() {
       card.appendChild(pianoWrap);
     }
 
-
-    // Отрисовка 6-струнного гитарного грифа (сверху 1-я струна, снизу 6-я)
     if (viewMode === 'both' || viewMode === 'guitar') {
       const fbWrap = document.createElement('div');
       fbWrap.className = 'fretboard-wrap';
-      fbWrap.innerHTML = `<div class="fretboard-title"><span>🎸 Гитарный гриф (клик по ладу = звук, синий = аккорд, зелёный = лад)</span><span>Таб: <strong>${tabStr}</strong></span></div>`;
+      const posControls = allGuitarShapes.length > 1
+        ? `<span>
+             <button class="mini-btn" style="padding:2px 8px;" onclick="changeGuitarShape(${idx}, -1, ${allGuitarShapes.length})">◀</button>
+             <span style="margin:0 6px; color:#60a5fa; font-weight:bold;">${t('posLabel')} ${shapeIdx + 1} / ${allGuitarShapes.length}</span>
+             <button class="mini-btn" style="padding:2px 8px;" onclick="changeGuitarShape(${idx}, 1, ${allGuitarShapes.length})">▶</button>
+           </span>`
+        : `<span style="color:#888;">${t('onePosLabel')}</span>`;
+
+      fbWrap.innerHTML = `<div class="fretboard-title"><span>${t('fretTitle')} ${posControls}</span><span>${t('tabShort')} <strong>${tabStr}</strong></span></div>`;
 
       const fb = document.createElement('div');
       fb.className = 'fretboard';
@@ -696,7 +1134,7 @@ function render() {
           const midi = openMidi + f;
           const pc = midi % 12;
           const noteName = chord.names[pc];
-          fretCell.title = `Струна ${6 - s}, лад ${f} (${noteName})`;
+          fretCell.title = `${t('fretStr')} ${6 - s}, ${t('fretNum')} ${f} (${noteName})`;
           fretCell.onclick = () => playNote(midi, 1.0, 0, 0.2);
 
           if (gFrets[s] === f) {
@@ -726,22 +1164,59 @@ function render() {
   });
 }
 
-render();
+function toggleHelp(show) {
+  const modal = document.getElementById('helpModal');
+  if (show) modal.classList.add('open');
+  else modal.classList.remove('open');
+}
 
-// === 6. РЕГИСТРАЦИЯ PWA И РАЗБЛОКИРОВКА ЗВУКА НА МОБИЛЬНЫХ ===
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+const STORAGE_KEY = 'chord_parser_custom_presets';
+
+function loadCustomPresets() {
+  const group = document.getElementById('customPresetsGroup');
+  if (!group) return;
+  group.innerHTML = '';
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  saved.forEach((item) => {
+    const opt = document.createElement('option');
+    opt.value = item.prog;
+    opt.textContent = `${item.name}: ${item.prog}`;
+    opt.dataset.custom = 'true';
+    group.appendChild(opt);
   });
 }
 
-document.addEventListener('touchstart', () => {
-  if (audioCtx && audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
-}, { passive: true });
+function saveCustomPreset() {
+  const prog = document.getElementById('progInput').value.trim();
+  if (!prog) return;
+  const name = prompt('Введите название для этой прогрессии (например, «Моя песня»):', prog);
+  if (!name) return;
 
-// === 4. ЭКСПОРТ В MIDI (SMF 0) ===
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  saved.push({ name: name.trim(), prog });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+
+  loadCustomPresets();
+  document.getElementById('presetSelect').value = prog;
+}
+
+function deleteCustomPreset() {
+  const select = document.getElementById('presetSelect');
+  const selectedOption = select.options[select.selectedIndex];
+  if (!selectedOption || selectedOption.dataset.custom !== 'true') {
+    alert('Выберите сначала вашу сохранённую прогрессию из раздела «Мои сохранённые прогрессии».');
+    return;
+  }
+  if (!confirm(`Удалить «${selectedOption.textContent}»?`)) return;
+
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  const updated = saved.filter(item => item.prog !== selectedOption.value);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+
+  loadCustomPresets();
+  select.value = '';
+}
+
 function exportMIDI() {
   if (!renderedSteps.length) return;
   const bpm = parseInt(document.getElementById('bpmInput').value) || 95;
@@ -760,19 +1235,17 @@ function exportMIDI() {
   }
 
   let track = new Array(
-    0x00, 0xFF, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08, // размер 4/4
+    0x00, 0xFF, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08,
     0x00, 0xFF, 0x51, 0x03,
     (tempoMicros >> 16) & 0xFF,
     (tempoMicros >> 8) & 0xFF,
     tempoMicros & 0xFF,
-    0x00, 0xC0, 0x04 // Electric Piano 1
+    0x00, 0xC0, 0x04
   );
 
   renderedSteps.forEach(step => {
     const notes = new Array(48 + step.chord.bassIdx, ...step.voicing.map(s => 60 + s));
-    notes.forEach(n => {
-      track.push(0x00, 0x90, n & 0x7F, 0x5A);
-    });
+    notes.forEach(n => track.push(0x00, 0x90, n & 0x7F, 0x5A));
     notes.forEach((n, i) => {
       const delta = i === 0 ? toVLQ(chordTicks) : new Array(0x00);
       track.push(...delta, 0x80, n & 0x7F, 0x00);
@@ -780,14 +1253,10 @@ function exportMIDI() {
   });
 
   track.push(0x00, 0xFF, 0x2F, 0x00);
-
   const tLen = track.length;
   const header = new Array(
-    0x4D, 0x54, 0x68, 0x64,
-    0x00, 0x00, 0x00, 0x06,
-    0x00, 0x00,
-    0x00, 0x01,
-    (tpq >> 8) & 0xFF, tpq & 0xFF,
+    0x4D, 0x54, 0x68, 0x64, 0x00, 0x00, 0x00, 0x06,
+    0x00, 0x00, 0x00, 0x01, (tpq >> 8) & 0xFF, tpq & 0xFF,
     0x4D, 0x54, 0x72, 0x6B,
     (tLen >> 24) & 0xFF, (tLen >> 16) & 0xFF, (tLen >> 8) & 0xFF, tLen & 0xFF
   );
@@ -804,12 +1273,19 @@ function exportMIDI() {
   URL.revokeObjectURL(url);
 }
 
-function toggleHelp(show) {
-  const modal = document.getElementById('helpModal');
-  if (show) modal.classList.add('open');
-  else modal.classList.remove('open');
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
 }
 
+document.addEventListener('touchstart', () => {
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}, { passive: true });
+
+loadCustomPresets();
+applyLanguage();
+render();
 
 </script>
 </body>

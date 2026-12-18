@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#121212">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+
+<script src="https://surikov.github.io/webaudiofont/npm/dist/WebAudioFontPlayer.js"></script>
+<script src="https://github.io"></script>
+<script src="https://github.io"></script>
+<script src="https://github.io"></script>
+
+<title>Chord Scale, Voice Leading & WebAudio Synth</title>
+<style>
+/* {{CSS_INJECT}} */
+</style>
+</head>
+<body>
+
+<div class="top-header">
+  <h2 id="appTitle">Парсер аккордов, ладов и WebAudio Синтезатор</h2>
+  <div style="display:flex; gap:6px; align-items:center;">
+    <button class="btn-help" id="langBtn" onclick="toggleLanguage()" title="Switch language / Сменить язык">🌐 EN</button>
+    <button class="btn-help" id="helpBtn" onclick="toggleHelp(true)" title="Краткое руководство">❓ Справка</button>
+  </div>
+</div>
+
+<div class="controls">
+  <input type="text" id="progInput" value="Dm9 G7#9b13 Cmaj9#11" placeholder="Например: Dm7 G7 Cmaj7" oninput="render()" onfocus="showQuickBar(true)" />
+  <div id="quickBar" class="quick-bar">
+    <button type="button" onmousedown="insertToken('m')">m</button>
+    <button type="button" onmousedown="insertToken('7')">7</button>
+    <button type="button" onmousedown="insertToken('maj7')">maj7</button>
+    <button type="button" onmousedown="insertToken('9')">9</button>
+    <button type="button" onmousedown="insertToken('#')">#</button>
+    <button type="button" onmousedown="insertToken('b')">b</button>
+    <button type="button" onmousedown="insertToken('/')">/</button>
+    <button type="button" onmousedown="insertToken(' ')" style="background:#374151;">Пробел</button>
+    <button type="button" onclick="showQuickBar(false)" style="background:#065f46; margin-left:auto;">✓ Готово</button>
+  </div>
+  <button class="mini-btn" onclick="transposeProgression(-1)" title="Сдвинуть на полутон вниз">−1 пт</button>
+  <button class="mini-btn" onclick="transposeProgression(1)" title="Сдвинуть на полутон вверх">+1 пт</button>
+  <button class="btn-play" onclick="playProgression()">▶ Играть</button>
+  <button class="btn-stop" onclick="stopPlayback()">■ Стоп</button>
+  <button class="mini-btn" onclick="exportMIDI()" title="Скачать прогрессию в формате MIDI">💾 MIDI</button>
+  <label style="font-size:13px; color:#ddd; cursor:pointer; display:flex; align-items:center; gap:4px;">
+    <input type="checkbox" id="loopCheck"> Loop
+  </label>
+  <label style="font-size:13px; color:#aaa;">Темп: <input type="number" id="bpmInput" value="95" min="40" max="220" style="width:60px;"></label>
+
+  <select id="waveSelect" title="Тембр синтезатора">
+    <option value="epiano" selected>Тембр: Rhodes / E-Piano</option>
+    <option value="guitar">Тембр: Акустическая гитара</option>
+    <option value="pad">Тембр: Мягкий Pad</option>
+    <option value="pluck">Тембр: Синт-щипок / Pluck</option>
+  </select>
+
+  <select id="rhythmSelect" title="Стиль аккомпанемента при воспроизведении">
+    <option value="block" selected>Ритм: Ровный аккорд</option>
+    <option value="swing">Ритм: Джазовый свинг</option>
+    <option value="bossa">Ритм: Босса-нова</option>
+    <option value="arp">Ритм: Арпеджио / Перебор</option>
+  </select>
+  <select id="handSelect" title="Выбор руки для отображения пальцев на клавишах" onchange="render()">
+    <option value="rh" selected>Клавиши: Правая рука (ПР)</option>
+    <option value="lh">Клавиши: Левая рука (ЛР)</option>
+  </select>
+  <select id="voicingMode" title="Стиль раскладки аккорда" onchange="render()">
+    <option value="full" selected>Раскладка: Полная</option>
+    <option value="rootless">Раскладка: Rootless (без тоники)</option>
+  </select>
+  <select id="viewMode" title="Какие инструменты показывать" onchange="render()">
+    <option value="both" selected>Вид: Пианино + Гитара</option>
+    <option value="piano">Вид: Только Пианино</option>
+    <option value="guitar">Вид: Только Гитара</option>
+  </select>
+</div>
+
+<div class="presets">
+  <select id="presetSelect" onchange="if(this.value) setProg(this.value)" style="flex: 1 1 260px; max-width: 520px; border-color: #3b82f6;">
+    <option value="">-- Выбрать готовую прогрессию --</option>
+    <optgroup label="Встроенные шаблоны">
+      <option value="Cm7">Одиночный аккорд: Cm7</option>
+      <option value="Dm7 G7 Cmaj7">Джаз II–V–I (мажор)</option>
+      <option value="Dm7b5 G7b9 Cm(maj7)">Джаз II–V–i (минор)</option>
+      <option value="Dm9 G7#9b13 Cmaj9#11" selected>Альтерированный II–V–I</option>
+      <option value="Fmaj7 Em7 Dm7 Cmaj7">Нео-соул спуск</option>
+      <option value="Cmaj7 C7/E Fmaj7 Dm7/G">Слэш-бас: C7/E, Dm7/G</option>
+    </optgroup>
+    <optgroup label="Мои сохранённые прогрессии" id="customPresetsGroup"></optgroup>
+  </select>
+  <button class="mini-btn" onclick="saveCustomPreset()" title="Сохранить текущую прогрессию в список">⭐ Сохранить</button>
+  <button class="mini-btn" onclick="deleteCustomPreset()" title="Удалить выбранную пользовательскую прогрессию" style="color:#fca5a5;">🗑</button>
+</div>
+
+<div class="legend">
+  <span><i class="dot" style="background:#2563eb"></i>Звуки аккорда (клик = звук)</span>
+  <span><i class="dot" style="background:#10b981"></i>Ноты лада (импровизация)</span>
+</div>
+
+<div id="results"></div>
+
+<div id="helpModal" class="help-overlay" onclick="if(event.target === this) toggleHelp(false)">
+  <div class="help-box">
+    <div class="help-header">
+      <h3>Как пользоваться Chord Parser</h3>
+      <button class="btn-stop" style="padding:5px 10px; font-size:13px;" onclick="toggleHelp(false)">✕ Закрыть</button>
+    </div>
+
+    <h4>0. Главная задача: расшифровка любого аккорда</h4>
+    <ul>
+      <li><strong>Перевод из букв в ноты:</strong> введите обозначение аккорда (например, <code>Am</code>, <code>F#m7</code> или <code>G7#9</code>), и программа найдёт все его ноты.</li>
+      <li><strong>Готовая постановка рук:</strong> подсвечивает нужные клавиши на пианино и лады на 6-струнном гитарном грифе с удобными пальцами.</li>
+    </ul>
+
+    <h4>1. Зачем нужны прогрессии и готовые шаблоны</h4>
+    <ul>
+      <li><strong>Что такое прогрессия?</strong> Это последовательность аккордов (например, <code>Dm7 -> G7 -> Cmaj7</code>), которая создаёт музыкальное движение — напряжение и его красивое разрешение. На одном аккорде вы учитесь брать ноты, а в прогрессии программа показывает, как плавно переходить от аккорда к аккорду без лишних скачков рук.</li>
+      <li><strong>Выпадающий список шаблонов</strong> — готовые «кирпичики» для тренировки слуха, импровизации и изучения разных стилей:
+        <br>• <em>Одиночный (Cm7)</em> — чтобы спокойно изучить состав одного аккорда.
+        <br>• <em>Джазовый оборот II–V–I</em> — самая популярная связка в джазе и поп-музыке.
+        <br>• <em>Минорный II–V–i</em> — драматичная связка для минорных песен.
+        <br>• <em>Альтерированный II–V–I</em> — усложнённый вариант с острыми джазовыми надстройками.
+        <br>• <em>Нео-соул спуск</em> — мягкое, лиричное движение аккордов по ступеням вниз.
+        <br>• <em>Слэш-бас (C7/E, Dm7/G)</em> — пример того, как отдельная басовая нота связывает аккорды в единую мелодию.
+      </li>
+      <li><strong>Свой ввод и сдвиг:</strong> можно вписать любые свои аккорды через пробел, запятую или <code>-></code>, а кнопками <strong>−1 пт / +1 пт</strong> сдвинуть всю песню ниже или выше под свой голос.</li>
+    </ul>
+
+    <h4>2. Умное голосоведение и раскладки</h4>
+    <ul>
+      <li><strong>Голосоведение</strong> — автоматический подбор обращений для плавного перехода между аккордами.</li>
+      <li><strong>Режим Rootless</strong> — убирает бас из аккорда, оставляя джазовые «краски» (удобно при игре с басистом).</li>
+      <li><strong>Цифры [1] – [5]</strong> — рекомендуемые пальцы: <strong>1</strong> — большой, <strong>5</strong> — мизинец.</li>
+    </ul>
+
+    <h4>3. Цвета, звук и сохранение</h4>
+    <ul>
+      <li><strong style="color:#60a5fa;">Синие ноты</strong> — звуки аккорда. <strong style="color:#34d399;">Зелёные ноты</strong> — гамма (лад) для импровизации.</li>
+      <li><strong>Loop и Ритм-паттерны</strong> — зацикливают проигрывание в стиле ровного аккорда, свинга, босса-новы или перебора.</li>
+      <li><strong>⭐ Сохранить</strong> — запоминает ваши прогрессии в память устройства. <strong>💾 MIDI</strong> — скачивает нотный файл для редакторов (MuseScore и др.).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// {{JS_INJECT}}
+</script>
+</body>
+</html>

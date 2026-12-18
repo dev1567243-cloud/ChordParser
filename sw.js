@@ -1,5 +1,5 @@
-const CACHE_NAME = 'chord-parser-v1';
-const ASSETS = new Array('./', './index.html', './manifest.json');
+const CACHE_NAME = 'chord-parser-v2';
+const ASSETS = new Array('./', './index.html', './manifest.json', './icon.png');
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

@@ -12,7 +12,12 @@
 <title>Chord Scale, Voice Leading & WebAudio Synth</title>
 <style>
   body { font-family: system-ui, -apple-system, sans-serif; background: #121212; color: #eee; padding: 24px; max-width: 840px; margin: auto; }
-  h2 { margin-top: 0; }
+
+  .top-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .top-header h2 { margin: 0; }
+  .btn-help { background: #1e293b; color: #93c5fd; border: 1px solid #3b82f6; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; white-space: nowrap; }
+  .btn-help:hover { background: #2563eb; color: #fff; }
+
   .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
   input[type="text"] { font-size: 18px; padding: 10px 14px; width: 320px; border-radius: 6px; border: 1px solid #444; background: #1e1e1e; color: #fff; font-family: monospace; }
   .btn-play { background: #2563eb; color: #fff; border: none; padding: 11px 18px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; }
@@ -65,11 +70,24 @@
     .controls select, .controls button { flex: 1 1 auto; text-align: center; }
   }
 
+  .help-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); z-index: 100; justify-content: center; align-items: center; padding: 16px; }
+  .help-overlay.open { display: flex; }
+  .help-box { background: #1a1a1a; border: 1px solid #3b82f6; border-radius: 10px; max-width: 640px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 20px; color: #ddd; font-size: 14px; line-height: 1.55; box-shadow: 0 10px 30px rgba(0,0,0,0.6); }
+  .help-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 14px; }
+  .help-header h3 { margin: 0; color: #60a5fa; font-size: 18px; }
+  .help-box h4 { color: #34d399; margin: 14px 0 6px; font-size: 15px; }
+  .help-box ul { margin: 0; padding-left: 18px; }
+  .help-box li { margin-bottom: 6px; }
+
 </style>
 </head>
 <body>
 
-<h2>Парсер аккордов, ладов и WebAudio Синтезатор</h2>
+<div class="top-header">
+  <h2>Парсер аккордов, ладов и WebAudio Синтезатор</h2>
+  <button class="btn-help" onclick="toggleHelp(true)" title="Краткое руководство по функциям">❓ Справка</button>
+</div>
+
 <div class="controls">
   <input type="text" id="progInput" value="Dm9 -> G7#9b13 -> Cmaj9#11" placeholder="Например: Dm7 G7 Cmaj7" oninput="render()" />
   <button class="mini-btn" onclick="transposeProgression(-1)" title="Сдвинуть на полутон вниз">−1 пт</button>
@@ -103,14 +121,18 @@
   </select>  
 </div>
 
-<div class="presets">
-  <button onclick="setProg('Cm7')">Одиночный: Cm7</button>
-  <button onclick="setProg('Dm7 -> G7 -> Cmaj7')">Джаз II-V-I (мажор)</button>
-  <button onclick="setProg('Dm7b5 -> G7b9 -> Cm(maj7)')">Джаз II-V-i (минор)</button>
-  <button onclick="setProg('Dm9 -> G7#9b13 -> Cmaj9#11')">Альтерированный II-V-I</button>
-  <button onclick="setProg('Fmaj7 -> Em7 -> Dm7 -> Cmaj7')">Нео-соул спуск</button>
-  <button onclick="setProg('Cmaj7 -> C7/E -> Fmaj7 -> Dm7/G')">Слэш-бас: C7/E, Dm7/G</button>
+<div class="presets" style="margin: 12px 0 16px;">
+  <select id="presetSelect" onchange="if(this.value) setProg(this.value)" style="width: 100%; max-width: 520px; border-color: #3b82f6;">
+    <option value="">-- Выбрать готовую прогрессию (пример) --</option>
+    <option value="Cm7">Одиночный аккорд: Cm7 (разбор одного трезвучия/септаккорда)</option>
+    <option value="Dm7 -> G7 -> Cmaj7">Джазовый оборот II–V–I (классика в мажоре)</option>
+    <option value="Dm7b5 -> G7b9 -> Cm(maj7)">Минорный оборот II–V–i (напряжённое разрешение)</option>
+    <option value="Dm9 -> G7#9b13 -> Cmaj9#11" selected>Альтерированный II–V–I (богатые джазовые краски)</option>
+    <option value="Fmaj7 -> Em7 -> Dm7 -> Cmaj7">Нео-соул спуск (плавное движение вниз)</option>
+    <option value="Cmaj7 -> C7/E -> Fmaj7 -> Dm7/G">Слэш-бас: C7/E, Dm7/G (плавная линия баса)</option>
+  </select>
 </div>
+
 
 <div class="legend">
   <span><i class="dot" style="background:#2563eb"></i>Звуки аккорда (клик по клавише = звук)</span>
@@ -118,6 +140,50 @@
 </div>
 
 <div id="results"></div>
+
+<div id="helpModal" class="help-overlay" onclick="if(event.target === this) toggleHelp(false)">
+  <div class="help-box">
+    <div class="help-header">
+      <h3>Как пользоваться Chord Parser</h3>
+      <button class="btn-stop" style="padding:5px 10px; font-size:13px;" onclick="toggleHelp(false)">✕ Закрыть</button>
+    </div>
+
+    <h4>1. Зачем нужны прогрессии и готовые шаблоны</h4>
+    <ul>
+      <li><strong>Что такое прогрессия?</strong> Это последовательность аккордов (например, <code>Dm7 -> G7 -> Cmaj7</code>), которая создаёт музыкальное движение — напряжение и его красивое разрешение. На одном аккорде вы учитесь брать ноты, а в прогрессии программа показывает, как плавно переходить от аккорда к аккорду без лишних скачков рук.</li>
+      <li><strong>Выпадающий список шаблонов</strong> — готовые «кирпичики» для тренировки слуха, импровизации и изучения разных стилей:
+        <br>• <em>Одиночный (Cm7)</em> — чтобы спокойно изучить состав одного аккорда.
+        <br>• <em>Джазовый оборот II–V–I</em> — самая популярная связка в джазе и поп-музыке.
+        <br>• <em>Минорный II–V–i</em> — драматичная связка для минорных песен.
+        <br>• <em>Альтерированный II–V–I</em> — усложнённый вариант с острыми джазовыми надстройками.
+        <br>• <em>Нео-соул спуск</em> — мягкое, лиричное движение аккордов по ступеням вниз.
+        <br>• <em>Слэш-бас (C7/E, Dm7/G)</em> — пример того, как отдельная басовая нота связывает аккорды в единую мелодию.
+      </li>
+      <li><strong>Свой ввод и сдвиг:</strong> можно вписать любые свои аккорды через пробел, запятую или <code>-></code>, а кнопками <strong>−1 пт / +1 пт</strong> сдвинуть всю песню ниже или выше под свой голос.</li>
+    </ul>
+
+
+    <h4>2. Умное голосоведение и раскладки</h4>
+    <ul>
+      <li><strong>Голосоведение (обращения)</strong> — программа сама переставляет ноты внутри аккорда так, чтобы пальцам не приходилось прыгать по всей клавиатуре.</li>
+      <li><strong>Режим Rootless (без тоники)</strong> — убирает главную ноту (бас) из аккорда, оставляя только «краски». Используется, когда бас уже играет басист или синтезатор.</li>
+      <li><strong>Цифры в скобках [1] – [5]</strong> — рекомендуемые пальцы: <strong>1</strong> — большой, <strong>5</strong> — мизинец.</li>
+    </ul>
+
+    <h4>3. Цвета на клавишах и гитарном грифе</h4>
+    <ul>
+      <li><strong style="color:#60a5fa;">Синие ноты</strong> — звуки самого аккорда (опора гармонии).</li>
+      <li><strong style="color:#34d399;">Зелёные ноты (Лад)</strong> — безопасные ноты, по которым можно смело сочинять мелодию или соло поверх этого аккорда.</li>
+      <li>На любую клавишу или лад грифа можно нажать, чтобы услышать ноту.</li>
+    </ul>
+
+    <h4>4. Звук и сохранение</h4>
+    <ul>
+      <li><strong>Loop</strong> — зацикливает проигрывание по кругу, чтобы тренировать соло или аккомпанемент.</li>
+      <li><strong>💾 MIDI</strong> — скачивает файл с готовыми нотами для открытия в нотных редакторах (например, MuseScore) или студийных программах.</li>
+    </ul>
+  </div>
+</div>
 
 <script>
 // === 1. WEB AUDIO API СИНТЕЗАТОР ===
@@ -655,6 +721,19 @@ function render() {
 
 render();
 
+// === 6. РЕГИСТРАЦИЯ PWA И РАЗБЛОКИРОВКА ЗВУКА НА МОБИЛЬНЫХ ===
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+document.addEventListener('touchstart', () => {
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}, { passive: true });
+
 // === 4. ЭКСПОРТ В MIDI (SMF 0) ===
 function exportMIDI() {
   if (!renderedSteps.length) return;
@@ -718,6 +797,11 @@ function exportMIDI() {
   URL.revokeObjectURL(url);
 }
 
+function toggleHelp(show) {
+  const modal = document.getElementById('helpModal');
+  if (show) modal.classList.add('open');
+  else modal.classList.remove('open');
+}
 
 
 </script>

@@ -3,6 +3,15 @@ let masterBus = null;
 let wafPlayer = null;
 let playTimers = new Array();
 
+const WAF_SOUND_DIR = 'https://' + 'surikov.' + 'github.io/webaudiofontdata/sound/';
+
+const WAF_FILES = {
+  epiano: { varName: '_tone_0040_Aspirin_sf2_file', file: '0040_Aspirin_sf2_file.js' },
+  guitar: { varName: '_tone_0240_Aspirin_sf2_file', file: '0240_Aspirin_sf2_file.js' },
+  pad:    { varName: '_tone_0890_Aspirin_sf2_file', file: '0890_Aspirin_sf2_file.js' },
+  pluck:  { varName: '_tone_0810_Aspirin_sf2_file', file: '0810_Aspirin_sf2_file.js' }
+};
+
 function initAudio() {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -37,29 +46,21 @@ function initAudio() {
     wetGain.connect(compressor);
     compressor.connect(audioCtx.destination);
 
-    // Инициализация WebAudioFont (если скрипты сэмплов загрузились)
     if (typeof WebAudioFontPlayer !== 'undefined') {
       wafPlayer = new WebAudioFontPlayer();
-      if (typeof _tone_0040_Aspirin_sf2_file !== 'undefined') {
-        wafPlayer.loader.decodeAfterLoading(audioCtx, '_tone_0040_Aspirin_sf2_file');
-      }
-      if (typeof _tone_0240_Aspirin_sf2_file !== 'undefined') {
-        wafPlayer.loader.decodeAfterLoading(audioCtx, '_tone_0240_Aspirin_sf2_file');
-      }
-      if (typeof _tone_0890_Aspirin_sf2_file !== 'undefined') {
-        wafPlayer.loader.decodeAfterLoading(audioCtx, '_tone_0890_Aspirin_sf2_file');
-      }
+      Object.values(WAF_FILES).forEach(item => {
+        wafPlayer.loader.startLoad(audioCtx, WAF_SOUND_DIR + item.file, item.varName);
+        wafPlayer.loader.waitLoad(() => {});
+      });
     }
   }
   if (audioCtx.state === 'suspended') audioCtx.resume();
 }
 
 function getWafPreset(waveMode) {
-  if (!wafPlayer) return null;
-  if (waveMode === 'epiano' && typeof _tone_0040_Aspirin_sf2_file !== 'undefined') return _tone_0040_Aspirin_sf2_file;
-  if (waveMode === 'guitar' && typeof _tone_0240_Aspirin_sf2_file !== 'undefined') return _tone_0240_Aspirin_sf2_file;
-  if (waveMode === 'pad' && typeof _tone_0890_Aspirin_sf2_file !== 'undefined') return _tone_0890_Aspirin_sf2_file;
-  return null;
+  if (!wafPlayer || !WAF_FILES[waveMode]) return null;
+  const varName = WAF_FILES[waveMode].varName;
+  return typeof window[varName] !== 'undefined' ? window[varName] : null;
 }
 
 function midiToFreq(midi) {

@@ -1,7 +1,7 @@
 {
-  "name": "Chord Parser & Synth",
-  "short_name": "ChordParser",
-  "description": "Парсер аккордов, ладов, голосоведения и WebAudio синтезатор",
+  "name": "aChorder — Any Chord Parser & Synth",
+  "short_name": "aChorder",
+  "description": "aChorder — парсер любых аккордов, ладов, голосоведения и WebAudio синтезатор",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chord-parser-v17';
+const CACHE_NAME = 'achorder-v2';
 const ASSETS = new Array('./', './index.html', './manifest.json', './icon.png');
 
 self.addEventListener('install', (event) => {

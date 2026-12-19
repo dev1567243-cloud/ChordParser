@@ -40,11 +40,11 @@ def build():
     # Автоматически обновляем версию кэша в sw.js
     if os.path.exists(SW_FILE):
         sw_code = read_file(SW_FILE)
-        match = re.search(r"chord-parser-v(\d+)", sw_code)
+        match = re.search(r"achorder-v(\d+)", sw_code)
         if match:
             old_ver = int(match.group(1))
             new_ver = old_ver + 1
-            sw_code = sw_code.replace(f'chord-parser-v{old_ver}', f'chord-parser-v{new_ver}')
+            sw_code = sw_code.replace(f'achorder-v{old_ver}', f'achorder-v{new_ver}')
             with open(SW_FILE, 'w', encoding='utf-8') as f:
                 f.write(sw_code)
             print(f'[OK] Обновлена версия кэша в {SW_FILE}: v{old_ver} -> v{new_ver}')

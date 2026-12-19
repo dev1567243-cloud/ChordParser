@@ -2,7 +2,7 @@ let currentLang = localStorage.getItem('chord_parser_lang') || 'ru';
 
 const I18N = {
   ru: {
-    title: 'Парсер аккордов, ладов и WebAudio Синтезатор',
+    title: 'aChorder — парсер аккордов, ладов и синтезатор',
     helpBtn: '❓ Справка',
     placeholder: 'Например: Dm7 G7 Cmaj7',
     spaceBtn: 'Пробел',
@@ -84,7 +84,7 @@ const I18N = {
       'Альтерированный лад (Super Locrian)': 'Альтерированный лад (Super Locrian)',
       'Уменьшённый (тон-полутон)': 'Уменьшённый (тон-полутон)'
     },
-    helpTitle: 'Как пользоваться Chord Parser',
+    helpTitle: 'Как пользоваться aChorder',
     helpClose: '✕ Закрыть',
     helpBody: `
       <h4>0. Главная задача: расшифровка любого аккорда</h4>
@@ -112,7 +112,7 @@ const I18N = {
       </ul>`
   },
   en: {
-    title: 'Chord Parser, Scales & WebAudio Synth',
+    title: 'aChorder — Any Chord Parser, Scales & Synth',
     helpBtn: '❓ Help',
     placeholder: 'e.g. Dm7 G7 Cmaj7',
     spaceBtn: 'Space',
@@ -194,7 +194,7 @@ const I18N = {
       'Альтерированный лад (Super Locrian)': 'Altered Scale (Super Locrian)',
       'Уменьшённый (тон-полутон)': 'Diminished (Whole-Half)'
     },
-    helpTitle: 'How to Use Chord Parser',
+    helpTitle: 'How to Use aChorder',
     helpClose: '✕ Close',
     helpBody: `
       <h4>0. Core Purpose: Instant Chord Decoder</h4>

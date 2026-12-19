@@ -117,7 +117,7 @@ function optimizeVoicing(chord, prevVoicing) {
         voicing.push(next);
         current = next;
       }
-      if (voicing[voicing.length - 1] < 24) {
+      if (voicing[0] >= 0 && voicing[voicing.length - 1] < 24) {
         candidates.push({ voicing, inversion: inv });
       }
     }

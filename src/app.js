@@ -140,7 +140,8 @@ function render() {
 
     const { rh, lh } = getFingerings(voicing);
     const fingers = handMode === 'lh' ? lh : rh;
-    const voicedNotes = voicing.map(semi => chord.names[semi % 12]);
+    const voicedNotes = voicing.map(semi => chord.names[((semi % 12) + 12) % 12]);
+
     const invLabel = voicingMode === 'rootless' ? 'Rootless' : (inversion === 0 ? t('rootOrder') : `${inversion}${t('invSuffix')}`);
     const bassInfo = chord.hasSlash ? ` | <strong>${t('bassLabel')}</strong> ${chord.bassNote}` : '';
     const scaleTranslated = t('scales')[chord.scaleName] || chord.scaleName;

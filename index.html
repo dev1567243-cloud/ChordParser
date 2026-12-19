@@ -9,11 +9,9 @@
 <link rel="manifest" href="manifest.json">
 
 <script src="https://surikov.github.io/webaudiofont/npm/dist/WebAudioFontPlayer.js"></script>
-<script src="https://github.io"></script>
-<script src="https://github.io"></script>
-<script src="https://github.io"></script>
 
-<title>Chord Scale, Voice Leading & WebAudio Synth</title>
+<title>aChorder — Any Chord Parser, Scales & Synth</title>
+
 <style>
 body { font-family: system-ui, -apple-system, sans-serif; background: #121212; color: #eee; padding: 24px; max-width: 840px; margin: auto; -webkit-text-size-adjust: 100%; }
 .top-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
@@ -87,7 +85,7 @@ select, input[type="number"] { padding: 10px; border-radius: 6px; border: 1px so
 <body>
 
 <div class="top-header">
-  <h2 id="appTitle">Парсер аккордов, ладов и WebAudio Синтезатор</h2>
+  <h2 id="appTitle">aChorder — парсер аккордов, ладов и синтезатор</h2>
   <div style="display:flex; gap:6px; align-items:center;">
     <button class="btn-help" id="langBtn" onclick="toggleLanguage()" title="Switch language / Сменить язык">🌐 EN</button>
     <button class="btn-help" id="helpBtn" onclick="toggleHelp(true)" title="Краткое руководство">❓ Справка</button>
@@ -172,7 +170,7 @@ select, input[type="number"] { padding: 10px; border-radius: 6px; border: 1px so
 <div id="helpModal" class="help-overlay" onclick="if(event.target === this) toggleHelp(false)">
   <div class="help-box">
     <div class="help-header">
-      <h3>Как пользоваться Chord Parser</h3>
+      <h3>Как пользоваться aChorder</h3>
       <button class="btn-stop" style="padding:5px 10px; font-size:13px;" onclick="toggleHelp(false)">✕ Закрыть</button>
     </div>
 
@@ -752,7 +750,7 @@ function optimizeVoicing(chord, prevVoicing) {
         voicing.push(next);
         current = next;
       }
-      if (voicing[voicing.length - 1] < 24) {
+      if (voicing[0] >= 0 && voicing[voicing.length - 1] < 24) {
         candidates.push({ voicing, inversion: inv });
       }
     }
@@ -1028,7 +1026,8 @@ function render() {
 
     const { rh, lh } = getFingerings(voicing);
     const fingers = handMode === 'lh' ? lh : rh;
-    const voicedNotes = voicing.map(semi => chord.names[semi % 12]);
+    const voicedNotes = voicing.map(semi => chord.names[((semi % 12) + 12) % 12]);
+
     const invLabel = voicingMode === 'rootless' ? 'Rootless' : (inversion === 0 ? t('rootOrder') : `${inversion}${t('invSuffix')}`);
     const bassInfo = chord.hasSlash ? ` | <strong>${t('bassLabel')}</strong> ${chord.bassNote}` : '';
     const scaleTranslated = t('scales')[chord.scaleName] || chord.scaleName;

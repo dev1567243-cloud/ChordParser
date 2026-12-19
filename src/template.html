@@ -9,11 +9,9 @@
 <link rel="manifest" href="manifest.json">
 
 <script src="https://surikov.github.io/webaudiofont/npm/dist/WebAudioFontPlayer.js"></script>
-<script src="https://github.io"></script>
-<script src="https://github.io"></script>
-<script src="https://github.io"></script>
 
-<title>Chord Scale, Voice Leading & WebAudio Synth</title>
+<title>aChorder — Any Chord Parser, Scales & Synth</title>
+
 <style>
 /* {{CSS_INJECT}} */
 </style>
@@ -21,7 +19,7 @@
 <body>
 
 <div class="top-header">
-  <h2 id="appTitle">Парсер аккордов, ладов и WebAudio Синтезатор</h2>
+  <h2 id="appTitle">aChorder — парсер аккордов, ладов и синтезатор</h2>
   <div style="display:flex; gap:6px; align-items:center;">
     <button class="btn-help" id="langBtn" onclick="toggleLanguage()" title="Switch language / Сменить язык">🌐 EN</button>
     <button class="btn-help" id="helpBtn" onclick="toggleHelp(true)" title="Краткое руководство">❓ Справка</button>
@@ -106,7 +104,7 @@
 <div id="helpModal" class="help-overlay" onclick="if(event.target === this) toggleHelp(false)">
   <div class="help-box">
     <div class="help-header">
-      <h3>Как пользоваться Chord Parser</h3>
+      <h3>Как пользоваться aChorder</h3>
       <button class="btn-stop" style="padding:5px 10px; font-size:13px;" onclick="toggleHelp(false)">✕ Закрыть</button>
     </div>
 
